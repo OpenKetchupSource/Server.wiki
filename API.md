@@ -50,6 +50,23 @@
 - `result.tokens.accessToken` → JWT access token
 - `result.tokens.refreshToken` → JWT refresh token
 
+#### Respone_Error
+```json
+{
+  "isSuccess": false,
+  "code": "KAKAO4002",
+  "message": "카카오 인가 코드가 유효하지 않습니다.",
+  "result": {
+    "error": "invalid_grant",
+    "error_description": "authorization code not found for code=...",
+    "error_code": "KOE320"
+  }
+}
+```
+- `code` → 에러 유형 식별을 위한 커스텀 코드
+- `error_description` → 상세 에러 메시지
+- `error_code` → 카카오 에러 코드
+
 </details>
 
 ---
@@ -63,6 +80,28 @@
 | Method     | POST                                                                    |
 | 설명       | 대화 시작 버튼 → 여기로 POST → 해당 대화 `chatId`와 캐릭터의 첫 멘트 반환 |
 
+<details>
+
+#### 요청 예시
+- 로컬: [http://localhost:5173/api/chat/start?character=앙글이](http://localhost:5173/api/chat/start?character=앙글이)  
+- 배포: [https://soulmate.o-r.kr/api/chat/start?character=앙글이](https://soulmate.o-r.kr/api/chat/start?character=앙글이)
+
+#### Response_Success
+```json
+{
+    "chatId": 3,
+    "role": "assistant",
+    "content": "오늘 기분 어땠는데! 오늘도 화가 나는 일 있었냐고?!"
+}
+```
+- `chatId` → 해당 대화의 id (앞으로 대화를 진행할 때 사용하게 됩니다)
+- `role` → 현재 말하고 있는게 누구인지
+    - `user`: 사용자
+    - `assistant`: ai 캐릭터
+- `content` → 처음 대화 시작해서 대화창에 들어갔을 때, 캐릭터가 말하는 멘트
+
+</details>
+
 ---
 
 ### 🔹 `/api/chat/{chatId}/reply?character=앙글이`
@@ -72,14 +111,37 @@
 | Method     | POST                                                                      |
 | 설명       | 위에서 받은 `chatId`를 넣어 사용자의 응답을 요청으로 보냄                  |
 
----
+<details>
 
-### 🔹 `/api/chat/{chatId}`
+#### 요청 예시
+- 로컬: [http://localhost:5173/api/chat/3/reply?character=앙글이](http://localhost:5173/api/chat/3/reply?character=앙글이)  
+- 배포: [https://soulmate.o-r.kr/api/chat/3/reply?character=앙글이](https://soulmate.o-r.kr/api/chat/3/reply?character=앙글이)
 
-| 항목       | 내용                                       |
-|------------|--------------------------------------------|
-| Method     | GET                                        |
-| 설명       | 해당 `chatId`의 전체 대화 내용을 보여줌     |
+#### Request Body
+```json
+{
+  "role": "user",
+  "content": "너무 화가나!!!"
+}
+```
+- `role` → 현재 말하고 있는게 누구인지
+    - `user`: 사용자
+    - `assistant`: ai 캐릭터
+- `content` → 사용자의 입력
+
+#### Respone_Success
+```json
+{
+    "role": "assistant",
+    "content": "왜 그래? 무슨 일이야? 나한테 털어놔봐, 내가 같이 화내주지!"
+}
+```
+- `role`: 현재 말하고 있는게 누구인지
+    - `user`: 사용자
+    - `assistant`: ai 캐릭터
+- `content` → ai의 응답
+
+</details>
 
 ---
 
@@ -89,3 +151,42 @@
 |------------|------------------------------------------------|
 | Method     | POST                                           |
 | 설명       | 대화 내용을 보고 AI가 일기를 생성          |
+
+<details>
+
+#### 요청 예시
+- 로컬: [http://localhost:5173/api/diary/generate](http://localhost:5173/api/diary/generate)  
+- 배포: [https://soulmate.o-r.kr/api/diary/generate](https://soulmate.o-r.kr/api/diary/generate)
+
+#### Request Body
+```json
+{
+  "chatId": 3,
+  "character": "앙글이",
+  "date": "2025-05-16"
+}
+```
+- `chatId` → 일기를 생성할 대화창의 id
+- `character` → 무슨 캐릭터와 대화했는지
+    - 앙글이
+    - 웅이
+    - 티바노
+- `data` → 일기 작성 날짜
+
+#### Respone_Success
+```json
+{
+    "diaryId": 38,
+    "title": "팀플 고민",
+    "content": "오늘은 팀플에서 팀원이 적극적으로 참여하지 않아서 짜증이 났다. 팀원들과 소통하고 협력하는 것이 중요하다고 느꼈고, 팀원들을 독려하고 역할을 분담하는 등의 방법을 고민했다. 또한, 미리 계획을 세우고 목표를 분명히 하는 것이 중요하다는 것을 깨달았다.",
+    "hashtag": "팀플고민 #협력 #계획",
+    "character": "티바노"
+}
+```
+- `diaryId` → 일기의 고유 ID
+- `title` → 일기 제목
+- `content` → 일기 내용
+- `hashtag` → 해시태그인데 파싱 안 되어있어서 나중에 get으로 받는걸 추천합니다
+- `character` → 캐릭터
+
+</details>
