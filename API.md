@@ -722,5 +722,36 @@
 
 <details>
 
+#### 요청 예시
+- 로컬: [http://localhost:5173/api/comment/bookmark/get?characterId=1](http://localhost:5173/api/comment/bookmark/get?characterId=1)  
+- 배포: [https://soulmate.o-r.kr/api/comment/bookmark/get?characterId=1](https://soulmate.o-r.kr/api/comment/bookmark/get?characterId=1)
+
+#### Response_Success
+```json
+{
+    "isSuccess": true,
+    "code": "COMMON200",
+    "message": "성공입니다.",
+    "result": [
+        {
+            "id": 102,
+            "context": "으악",
+            "isStored": 1,
+            "character": "앙글이",
+            "date": "2025-06-03"
+        }
+    ]
+}
+```
+
+#### Response_Error
+```json
+{
+    "isSuccess": false,
+    "code": "CHARACTER4001",
+    "message": "해당 ID의 캐릭터가 없습니다."
+}
+```
+- 존재하지 않는 character id를 입력한 경우
 
 </details>
